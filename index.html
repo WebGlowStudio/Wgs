@@ -72,6 +72,21 @@
 </style>
 </head>
 <body>
+<div id="lock" style="position:fixed;inset:0;z-index:99999;background:#0b0f0c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:Inter,system-ui,sans-serif;color:#e8f5ea">
+<div style="font-size:20px;font-weight:700">WebGlow · Prodaja</div>
+<input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" style="width:160px;text-align:center;font-size:24px;letter-spacing:6px;padding:12px;border-radius:12px;border:1px solid #2a3a2d;background:#121a14;color:#e8f5ea">
+<div id="pinerr" style="height:18px;color:#ff8a8a;font-size:14px"></div>
+</div>
+<script>
+(function(){
+const H="847615546efbfb5b6ea842b84c4778f98a20935f91f512f59b9db38de5d04b67";
+const lock=document.getElementById('lock'),pin=document.getElementById('pin'),err=document.getElementById('pinerr');
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function check(){if((await sha('wgs-salt:'+pin.value))===H){sessionStorage.setItem('wgs-ok','1');lock.remove()}else if(pin.value.length>=4){err.textContent='Pogrešan PIN';pin.value=''}}
+if(sessionStorage.getItem('wgs-ok')==='1')lock.remove();else{pin.addEventListener('input',check);setTimeout(()=>pin.focus(),50)}
+})();
+</script>
+
 <header>
   <div class="brand"><b>W</b> WebGlow · Prodaja<button class="btn pri" id="inst">📲 Instaliraj</button></div>
   <div class="stats" id="stats"></div>
