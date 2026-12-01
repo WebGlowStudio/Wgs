@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f0c">
+<title>WebGlow · Prodaja</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="1icon-192.png">
+<link rel="apple-touch-icon" href="1icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="WebGlow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0b0f0c;--card:#141a16;--line:#243029;--ink:#eef3ef;--muted:#8fa197;--g1:#34d27b;--g2:#b6f23b;--warn:#ffb547;--bad:#ff6b6b}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;padding-bottom:84px}
+  header{position:sticky;top:0;z-index:10;background:#0b0f0cf2;backdrop-filter:blur(10px);padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+  #inst{margin-left:auto;display:none;font-size:12.5px;padding:6px 10px}
+  .brand b{background:linear-gradient(135deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent;font-size:22px}
+  .stats{display:flex;gap:8px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+  .stat{flex:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:7px 11px;font-size:12px;color:var(--muted)}
+  .stat b{display:block;font-size:17px;color:var(--ink)}
+  .stat.hot{border-color:var(--warn)}.stat.hot b{color:var(--warn)}
+  main{padding:14px 16px}
+  .view{display:none}.view.on{display:block}
+  .filters{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;scrollbar-width:none}
+  .chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:20px;padding:6px 12px;font-size:13px;font-family:inherit}
+  .chip.on{background:linear-gradient(135deg,var(--g1),var(--g2));color:#06200f;border:0;font-weight:600}
+  input,select,textarea{width:100%;font-family:inherit;font-size:15px;color:var(--ink);background:#0f1411;border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:none}
+  input:focus,select:focus,textarea:focus{border-color:var(--g1)}
+  .search{margin-bottom:10px}
+  .lead{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:10px}
+  .lead.due{border-color:var(--warn)}
+  .row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .lead h3{font-size:16px}
+  .meta{color:var(--muted);font-size:13px;margin-top:2px}
+  .badge{flex:none;font-size:11.5px;font-weight:600;border-radius:20px;padding:3px 9px;background:#ffffff12;color:var(--muted)}
+  .s-novo{background:#2a3a6b;color:#b9c8ff}.s-poslato{background:#3a3520;color:#ffe08a}.s-odgovorili{background:#1d4a33;color:#8ff0b9}.s-klijent{background:linear-gradient(135deg,var(--g1),var(--g2));color:#06200f}.s-kasnije{background:#3b2a4d;color:#d7b8ff}.s-ne{background:#3a1f1f;color:#ff9b9b}
+  .due-note{color:var(--warn);font-size:12.5px;margin-top:6px;font-weight:500}
+  .acts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+  .btn{font-family:inherit;font-size:13px;font-weight:500;border-radius:9px;padding:8px 11px;border:1px solid var(--line);background:#ffffff08;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+  .btn.pri{background:linear-gradient(135deg,var(--g1),var(--g2));color:#06200f;border:0;font-weight:600}
+  .btn.full{width:100%;justify-content:center;padding:12px;font-size:15px}
+  nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0b0f0cf5;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:10}
+  nav button{flex:1;background:none;border:0;color:var(--muted);font-family:inherit;font-size:11.5px;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:2px}
+  nav button span{font-size:20px}
+  nav button.on{color:var(--g1)}
+  .fab{position:fixed;right:16px;bottom:78px;width:56px;height:56px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--g1),var(--g2));color:#06200f;font-size:30px;box-shadow:0 8px 24px #34d27b55;z-index:9}
+  .sheet{position:fixed;inset:0;background:#000a;z-index:20;display:none;align-items:flex-end}
+  .sheet.on{display:flex}
+  .panel{background:#111712;border-top:1px solid var(--line);border-radius:20px 20px 0 0;width:100%;max-height:92vh;overflow:auto;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+  .panel h2{font-size:18px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+  .x{background:none;border:0;color:var(--muted);font-size:24px}
+  label{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 4px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .tpls{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;scrollbar-width:none}
+  textarea{min-height:200px;line-height:1.5}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+  .card h3{font-size:15px;margin-bottom:8px}
+  .price{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--line)}
+  .price:last-child{border:0}.price b{color:var(--g2)}
+  .muted{color:var(--muted);font-size:13px}
+  .empty{text-align:center;color:var(--muted);padding:40px 10px}
+  #toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:#1d2a22;border:1px solid var(--g1);color:var(--ink);padding:9px 16px;border-radius:20px;font-size:14px;opacity:0;transition:.3s;z-index:30;pointer-events:none}
+  #toast.on{opacity:1}
+  ol.tips{padding-left:18px;color:var(--muted);font-size:14px}ol.tips li{margin:5px 0}ol.tips b{color:var(--ink)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><b>W</b> WebGlow · Prodaja<button class="btn pri" id="inst">📲 Instaliraj</button></div>
+  <div class="stats" id="stats"></div>
+</header>
+
+<main>
+  <!-- LEADS -->
+  <section class="view on" id="v-leads">
+    <input class="search" id="q" placeholder="🔎 Traži firmu, grad…">
+    <div class="filters" id="filters"></div>
+    <div id="list"></div>
+  </section>
+
+  <!-- FIND -->
+  <section class="view" id="v-find">
+    <div class="card">
+      <h3>🔎 Nađi nove firme</h3>
+      <p class="muted" style="margin-bottom:10px">Izaberi delatnost i grad. Otvoriće se Google mape, pa proveri koje firme nemaju sajt (nema dugmeta „Website“).</p>
+      <label>Delatnost</label>
+      <select id="fType"><option>kozmetički salon</option><option>frizerski salon</option><option>cvećara</option><option>poslastičarnica</option><option>kafić</option><option>restoran</option><option>stomatološka ordinacija</option><option>auto servis</option><option>teretana</option><option>astrolog tarot</option><option>sound healing joga</option><option>fotograf</option><option>pekara</option></select>
+      <label>Grad</label>
+      <input id="fCity" placeholder="npr. Niš, Čačak, Novi Sad">
+      <div class="acts" style="margin-top:12px">
+        <a class="btn pri" id="goMaps" target="_blank" rel="noopener">📍 Google mape</a>
+        <a class="btn" id="goGoogle" target="_blank" rel="noopener">🌐 Google</a>
+        <a class="btn" id="goPlan" target="_blank" rel="noopener">📒 PlanPlus</a>
+      </div>
+    </div>
+    <div class="card">
+      <h3>✅ Pre nego što pišeš</h3>
+      <ol class="tips">
+        <li><b>Proveri da nemaju sajt</b> (ili da im je star / samo Facebook).</li>
+        <li><b>Napravi demo</b> sa njihovim imenom, telefonom i adresom.</li>
+        <li><b>Kratka poruka</b>, bez cena, sa linkom ka demou.</li>
+        <li><b>Instagram: najviše 3–5 poruka dnevno.</b> Za više koristi mejl i Viber.</li>
+        <li><b>Podsetnik posle 3–4 dana</b>, samo jednom.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- PRICES -->
+  <section class="view" id="v-price">
+    <div class="card">
+      <h3>💡 Cenovnik</h3>
+      <div class="price"><span>Sajt sa jednom stranicom</span><b>300 €</b></div>
+      <div class="price"><span>Standardni sajt (više stranica)</span><b>500 €</b></div>
+      <div class="price"><span>Sajt sa alatima (npr. natalna karta)</span><b>650 €</b></div>
+      <div class="price"><span>Avans</span><b>100 €</b></div>
+      <div class="price"><span>Izrada</span><b>3–5 dana</b></div>
+      <div class="price"><span>Osnovna Google optimizacija</span><b>uključena</b></div>
+      <div class="price"><span>Održavanje (posle 1. meseca)</span><b>20 €/mes</b></div>
+      <div class="price"><span>Domen</span><b>~25 €/god</b></div>
+      <div class="price"><span>Hosting</span><b>besplatan</b></div>
+      <div class="price"><span>🎁 Dizajn vizit karte sa QR kodom</span><b>gratis</b></div>
+      <p class="muted" style="margin-top:10px">⚠️ Cene šalji samo kad pitaju, nikad u prvoj poruci.</p>
+    </div>
+    <div class="card">
+      <h3>💾 Rezervna kopija</h3>
+      <p class="muted" style="margin-bottom:10px">Podaci se čuvaju samo u ovom telefonu/pregledaču. Povremeno napravi kopiju.</p>
+      <div class="acts"><button class="btn" id="exp">⬇️ Sačuvaj kopiju</button><label class="btn" style="margin:0">⬆️ Učitaj kopiju<input type="file" id="imp" accept=".json" hidden></label></div>
+    </div>
+  </section>
+</main>
+
+<button class="fab" id="add" aria-label="Nova firma">+</button>
+
+<nav>
+  <button class="on" data-v="leads"><span>📋</span>Firme</button>
+  <button data-v="find"><span>🔎</span>Traži</button>
+  <button data-v="price"><span>💡</span>Cene</button>
+</nav>
+
+<!-- EDIT SHEET -->
+<div class="sheet" id="sEdit"><div class="panel">
+  <h2><span id="eTitle">Nova firma</span><button class="x" data-close>×</button></h2>
+  <label>Ime firme</label><input id="eName">
+  <div class="two"><div><label>Grad</label><input id="eCity"></div><div><label>Delatnost</label><input id="eType" placeholder="npr. cvećara"></div></div>
+  <div class="two"><div><label>Mejl</label><input id="eMail" type="email"></div><div><label>Telefon</label><input id="ePhone" type="tel"></div></div>
+  <label>Instagram (bez @)</label><input id="eIg">
+  <label>Link demoa</label><input id="eDemo" placeholder="https://webglowstudio.github.io/...">
+  <div class="two"><div><label>Status</label><select id="eStatus"></select></div><div><label>Poslato dana</label><input id="eSent" type="date"></div></div>
+  <label>Beleška</label><input id="eNote" placeholder="npr. javiti se u januaru">
+  <div class="acts" style="margin-top:14px"><button class="btn pri full" id="eSave">Sačuvaj</button></div>
+  <div class="acts"><button class="btn" id="eDel" style="color:var(--bad)">🗑 Obriši</button></div>
+</div></div>
+
+<!-- MESSAGE SHEET -->
+<div class="sheet" id="sMsg"><div class="panel">
+  <h2><span id="mTitle">Poruka</span><button class="x" data-close>×</button></h2>
+  <div class="tpls" id="tpls"></div>
+  <textarea id="mText"></textarea>
+  <div class="acts" style="margin-top:10px">
+    <button class="btn pri" id="mCopy">📋 Kopiraj</button>
+    <a class="btn" id="mMail">✉️ Mejl</a>
+    <a class="btn" id="mViber">💜 Viber</a>
+    <a class="btn" id="mSms">💬 SMS</a>
+    <a class="btn" id="mIg" target="_blank" rel="noopener">📸 Instagram</a>
+  </div>
+  <button class="btn full" id="mMark" style="margin-top:10px">✅ Označi kao poslato danas</button>
+</div></div>
+
+<div id="toast"></div>
+
+<script>
+const STATUSES=[['novo','Novo'],['poslato','Poslato'],['odgovorili','Odgovorili'],['kasnije','Javiti kasnije'],['klijent','Klijent 🎉'],['ne','Nisu zainteresovani']];
+const SL=Object.fromEntries(STATUSES);
+const PORTFOLIO='https://webglowstudio.github.io/Webglowstudioportfolio/';
+const today=()=>new Date().toISOString().slice(0,10);
+const SEED=[];
+
+let leads;try{leads=JSON.parse(localStorage.getItem('wg_leads'))}catch(e){}
+if(!Array.isArray(leads))leads=SEED;
+const save=()=>{try{localStorage.setItem('wg_leads',JSON.stringify(leads))}catch(e){}};
+const $=id=>document.getElementById(id);
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1700)}
+const days=d=>d?Math.floor((new Date(today())-new Date(d))/864e5):0;
+const isDue=l=>l.status==='poslato'&&l.sent&&days(l.sent)>=3;
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ---------- list ----------
+let filter='sve';
+const FILTERS=[['sve','Sve'],['due','⏰ Podsetnik'],...STATUSES];
+$('filters').innerHTML=FILTERS.map(([k,v])=>`<button class="chip${k==='sve'?' on':''}" data-f="${k}">${v}</button>`).join('');
+$('filters').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;filter=b.dataset.f;[...$('filters').children].forEach(c=>c.classList.toggle('on',c===b));renderList()};
+$('q').oninput=renderList;
+
+function renderStats(){
+  const c=s=>leads.filter(l=>l.status===s).length,due=leads.filter(isDue).length;
+  $('stats').innerHTML=`<div class="stat"><b>${leads.length}</b>firmi</div><div class="stat"><b>${c('novo')}</b>za slanje</div><div class="stat${due?' hot':''}"><b>${due}</b>podsetnik</div><div class="stat"><b>${c('odgovorili')}</b>odgovorili</div><div class="stat"><b>${c('klijent')}</b>klijenti</div>`;
+}
+function renderList(){
+  renderStats();const q=$('q').value.toLowerCase();
+  let L=leads.filter(l=>(filter==='sve'||(filter==='due'?isDue(l):l.status===filter))&&(!q||(l.name+l.city+l.type).toLowerCase().includes(q)));
+  const ord={odgovorili:0,poslato:1,novo:2,kasnije:3,klijent:4,ne:5};L.sort((a,b)=>(isDue(b)-isDue(a))||(ord[a.status]-ord[b.status]));
+  if(!L.length){$('list').innerHTML='<div class="empty">Nema firmi ovde.<br>Dodaj novu dugmetom +<br>ili učitaj kopiju u delu 💡 Cene</div>';return}
+  $('list').innerHTML=L.map(l=>`<div class="lead${isDue(l)?' due':''}">
+    <div class="row"><div><h3>${esc(l.name)}</h3><div class="meta">${esc([l.type,l.city].filter(Boolean).join(' · '))}</div></div><span class="badge s-${l.status}">${SL[l.status]}</span></div>
+    ${l.note?`<div class="meta">📝 ${esc(l.note)}</div>`:''}
+    ${l.sent?`<div class="meta">📤 poslato pre ${days(l.sent)} dan${days(l.sent)===1?'':'a'}</div>`:''}
+    ${isDue(l)?'<div class="due-note">⏰ Vreme je za podsetnik</div>':''}
+    <div class="acts"><button class="btn pri" data-msg="${l.id}">✉️ Poruka</button>${l.demo?`<a class="btn" href="${esc(l.demo)}" target="_blank" rel="noopener">👁 Demo</a>`:''}<button class="btn" data-edit="${l.id}">✏️</button></div>
+  </div>`).join('');
+}
+$('list').onclick=e=>{const m=e.target.closest('[data-msg]'),ed=e.target.closest('[data-edit]');if(m)openMsg(+m.dataset.msg);if(ed)openEdit(+ed.dataset.edit)};
+
+// ---------- edit ----------
+$('eStatus').innerHTML=STATUSES.map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+let editId=null;const F={eName:'name',eCity:'city',eType:'type',eMail:'mail',ePhone:'phone',eIg:'ig',eDemo:'demo',eStatus:'status',eSent:'sent',eNote:'note'};
+function openEdit(id){editId=id;const l=leads.find(x=>x.id===id)||{status:'novo'};$('eTitle').textContent=id?'Izmeni firmu':'Nova firma';for(const k in F)$(k).value=l[F[k]]||'';if(!id)$('eStatus').value='novo';$('eDel').style.display=id?'':'none';$('sEdit').classList.add('on')}
+$('add').onclick=()=>openEdit(null);
+$('eSave').onclick=()=>{const d={};for(const k in F)d[F[k]]=$(k).value.trim();d.ig=d.ig.replace(/^@/,'');if(!d.name)return toast('Upiši ime firme');
+  if(editId){Object.assign(leads.find(x=>x.id===editId),d)}else leads.unshift({id:Date.now(),...d});save();close();renderList();toast('Sačuvano ✅')};
+$('eDel').onclick=()=>{if(!confirm('Obrisati ovu firmu?'))return;leads=leads.filter(x=>x.id!==editId);save();close();renderList()};
+
+// ---------- messages ----------
+const TPL={
+ first:{n:'Prva poruka',t:l=>`Dobar dan!\n\nNapravila sam primer sajta za ${l.name}, kako bi vas ljudi lakše pronašli kad na Google-u traže ${l.type||'vašu delatnost'}${l.city?' u '+l.city:''} i jednim klikom vas kontaktirali:\n${l.demo||'[link demoa]'}\n\nSve na sajtu može da se promeni po vašoj želji. Ako vam se dopada, samo odgovorite na ovu poruku.\n\nAko ne želite da vam se ponovo javljam, samo mi napišite i neću vas više kontaktirati.\n\nPozdrav,\nAna, WebGlow Studio`},
+ offer:{n:'Ponuda za demo',t:l=>`Dobar dan!\n\nPratim vaš rad i mislim da bi vam sajt mnogo značio: ljudi koji vas traže na Google-u odmah bi videli šta radite, gde ste i kako da vas kontaktiraju.\n\nAko želite, napraviću vam besplatan primer kako bi mogao da izgleda.\n\nAko ne želite da vam se ponovo javljam, samo mi napišite i neću vas više kontaktirati.\n\nAna, WebGlow Studio\n${PORTFOLIO}`},
+ remind:{n:'Podsetnik',t:l=>`Dobar dan, samo da proverim da li ste stigli da pogledate primer sajta za ${l.name}? 🙂\n${l.demo||''}\n\nTu sam ako imate pitanja.\n\nAko ne želite da vam se ponovo javljam, samo mi napišite i neću vas više kontaktirati.\nAna, WebGlow Studio`},
+ price:{n:'Cene',t:l=>`Hvala na pitanju! 😊\n\n• Sajt sa jednom stranicom: 300 €\n• Veći sajt sa više stranica: 500 €\n• Avans je 100 €, ostatak po završetku. Izrada traje 3–5 dana.\n\nU cenu ulazi osnovna optimizacija za Google, prilagođenost telefonu i pomoć oko Google profila.\n\nOdržavanje: prvi mesec sitne izmene su besplatne, posle 20 € mesečno.\nDomen je oko 25 € godišnje, hosting je besplatan. Uz sajt dobijate i besplatan dizajn vizit karte sa QR kodom.\n\nAko vam odgovara, možemo odmah da krenemo!\n\nAna, WebGlow Studio`},
+ thanks:{n:'Kad kažu ne',t:l=>`Hvala vam na odgovoru i srećno u poslu! Ako vam ikada zatreba sajt, tu sam. 🙂\n\nAna, WebGlow Studio`},
+};
+let msgId=null,tpl='first';
+function openMsg(id){msgId=id;const l=leads.find(x=>x.id===id);tpl=l.status==='novo'?(l.demo?'first':'offer'):isDue(l)?'remind':l.status==='odgovorili'?'price':'first';$('mTitle').textContent=l.name;drawTpls();fillMsg();$('sMsg').classList.add('on')}
+function drawTpls(){$('tpls').innerHTML=Object.entries(TPL).map(([k,v])=>`<button class="chip${k===tpl?' on':''}" data-t="${k}">${v.n}</button>`).join('')}
+$('tpls').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;tpl=b.dataset.t;drawTpls();fillMsg()};
+function fillMsg(){const l=leads.find(x=>x.id===msgId);$('mText').value=TPL[tpl].t(l);links()}
+$('mText').oninput=links;
+function links(){const l=leads.find(x=>x.id===msgId),t=$('mText').value,enc=encodeURIComponent(t),ph=(l.phone||'').replace(/[^\d+]/g,'').replace(/^0/,'+381');
+  const set=(id,href)=>{const a=$(id);a.style.display=href?'':'none';if(href)a.href=href};
+  set('mMail',l.mail?`mailto:${l.mail}?subject=${encodeURIComponent('Primer sajta za '+l.name)}&body=${enc}`:'');
+  set('mViber',ph?`viber://chat?number=${encodeURIComponent(ph)}`:'');
+  set('mSms',ph?`sms:${ph}?&body=${enc}`:'');
+  set('mIg',l.ig?`https://ig.me/m/${l.ig}`:'');}
+$('mCopy').onclick=async()=>{const t=$('mText').value;try{await navigator.clipboard.writeText(t)}catch(e){$('mText').select();document.execCommand('copy')}toast('Kopirano 📋')};
+$('mViber').addEventListener('click',()=>{navigator.clipboard&&navigator.clipboard.writeText($('mText').value).catch(()=>{});toast('Tekst je kopiran, nalepi ga u Viber')});
+$('mIg').addEventListener('click',()=>{navigator.clipboard&&navigator.clipboard.writeText($('mText').value).catch(()=>{});toast('Tekst je kopiran, nalepi ga na Instagramu')});
+$('mMark').onclick=()=>{const l=leads.find(x=>x.id===msgId);if(tpl==='thanks')l.status='ne';else if(tpl==='remind'){l.status='poslato';l.note=(l.note?l.note+' · ':'')+'podsetnik poslat';l.sent=today();l.reminded=true}else{if(l.status==='novo')l.status='poslato';l.sent=today()}save();close();renderList();toast('Označeno ✅')};
+
+// ---------- sheets / nav ----------
+function close(){document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('on'))}
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=close);
+document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s)close()}));
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));$('add').style.display=b.dataset.v==='leads'?'':'none';scrollTo(0,0)});
+
+// ---------- find ----------
+function findLinks(){const q=`${$('fType').value} ${$('fCity').value}`.trim(),e=encodeURIComponent(q);$('goMaps').href='https://www.google.com/maps/search/'+e;$('goGoogle').href='https://www.google.com/search?q='+e;$('goPlan').href='https://www.planplus.rs/pretraga?q='+e}
+$('fType').onchange=findLinks;$('fCity').oninput=findLinks;findLinks();
+
+// ---------- backup ----------
+$('exp').onclick=()=>{const b=new Blob([JSON.stringify(leads,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='webglow-firme-'+today()+'.json';a.click()};
+$('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!Array.isArray(d))throw 0;leads=d;save();renderList();toast('Učitano ✅')}catch(err){toast('Fajl nije dobar')}})};
+
+renderList();
+// ---------- app install ----------
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+let ip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;$('inst').style.display='inline-flex'});
+$('inst').onclick=async()=>{if(!ip)return;ip.prompt();await ip.userChoice;ip=null;$('inst').style.display='none'};
+addEventListener('appinstalled',()=>toast('Aplikacija je instalirana 🎉'));
+</script>
+</body>
+</html>
